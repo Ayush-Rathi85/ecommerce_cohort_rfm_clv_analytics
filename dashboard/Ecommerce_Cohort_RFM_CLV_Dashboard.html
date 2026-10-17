@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UCI Online Retail — E-Commerce Cohort, RFM &amp; CLV Analytics Dashboard</title>
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+  <style>
+    :root {
+      --bg: #0E1113;
+      --card: #161B1E;
+      --border: #263036;
+      --text: #EDF2F4;
+      --muted: #96A3AB;
+      --teal: #14B8A6;
+      --gold: #D4A373;
+      --coral: #E07A5F;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      padding: 24px;
+    }
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    h1 {
+      font-size: 24px;
+      letter-spacing: -0.3px;
+    }
+    .sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+    .badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: rgba(20, 184, 166, 0.15);
+      color: var(--teal);
+      border: 1px solid rgba(20, 184, 166, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .kpi-l {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .kpi-v {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--teal);
+      margin: 6px 0 2px;
+    }
+    .kpi-d {
+      font-size: 12px;
+      color: var(--gold);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h3 {
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+    .sim {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--teal);
+    }
+    .row {
+      margin-bottom: 12px;
+    }
+    .row label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+    .out-box {
+      background: #0E1113;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+    @media (max-width: 760px) {
+      .sim {
+        grid-template-columns: 1fr;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hdr">
+      <div>
+        <h1>E-Commerce Revenue, Cohort Retention &amp; CLV Analytics</h1>
+        <div class="sub">
+          UCI Online Retail (541,909 raw rows &rarr; 397,884 valid sales | 4,338 customers | 37 active countries)
+        </div>
+      </div>
+      <div class="badges">
+        <span class="badge">Temporal Cutoff: 2011-09-09</span>
+        <span class="badge">Random Forest AUC 0.7353</span>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="kpi-l">Gross GMV</div>
+        <div class="kpi-v">&pound;8.91M</div>
+        <div class="kpi-d">Net &pound;8.30M after returns</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-l">Pareto Top 20% Share</div>
+        <div class="kpi-v">74.6%</div>
+        <div class="kpi-d">Repeat rate: 65.6%</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-l">Avg M1 / M6 Retention</div>
+        <div class="kpi-v">20.6% / 24.4%</div>
+        <div class="kpi-d">13-month cohort matrix</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-l">90-Day Repeat AUC</div>
+        <div class="kpi-v">0.7353</div>
+        <div class="kpi-d">Top 3 deciles = 56.2% spend</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Monthly Gross vs. Net GMV (&pound;)</h3>
+        <div id="c1" style="height: 310px"></div>
+      </div>
+      <div class="card">
+        <h3>RFM Segment Share: Customers vs. GMV (%)</h3>
+        <div id="c2" style="height: 310px"></div>
+      </div>
+      <div class="card">
+        <h3>Decile Repeat Rate &amp; Cumulative 90D Spend Capture</h3>
+        <div id="c3" style="height: 310px"></div>
+      </div>
+      <div class="card">
+        <h3>SHAP Top Drivers of 90-Day Repeat Purchase</h3>
+        <div id="c4" style="height: 310px"></div>
+      </div>
+    </div>
+
+    <div class="sim">
+      <div>
+        <h3 style="margin-bottom: 12px">Retention Campaign ROI Simulator</h3>
+        <div class="row">
+          <label><span>Target Top Deciles</span><strong id="v-dec">30%</strong></label>
+          <input id="in-dec" type="range" min="1" max="10" value="3" oninput="calcROI()" />
+        </div>
+        <div class="row">
+          <label><span>Incentive Cost per Targeted Customer (&pound;)</span><strong id="v-cost">&pound;12</strong></label>
+          <input id="in-cost" type="range" min="2" max="50" value="12" oninput="calcROI()" />
+        </div>
+        <div class="row">
+          <label><span>Incremental Retention Lift (%)</span><strong id="v-lift">12%</strong></label>
+          <input id="in-lift" type="range" min="3" max="30" value="12" oninput="calcROI()" />
+        </div>
+      </div>
+      <div class="out-box">
+        <div style="font-size: 12px; color: var(--muted)">
+          ESTIMATED 90-DAY INCREMENTAL NET PROFIT (GROSS MARGIN 35%)
+        </div>
+        <div id="roi-net" style="font-size: 32px; font-weight: 700; color: var(--teal)">&pound;0</div>
+        <div id="roi-det" style="font-size: 13px; color: var(--gold)"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const L = {
+      paper_bgcolor: '#161B1E',
+      plot_bgcolor: '#161B1E',
+      font: { color: '#EDF2F4', size: 11 },
+      margin: { l: 48, r: 20, t: 15, b: 40 },
+      xaxis: { gridcolor: '#263036' },
+      yaxis: { gridcolor: '#263036' },
+      legend: { orientation: 'h', y: 1.12 }
+    };
+
+    Plotly.newPlot('c1', [
+      {
+        x: ["2010-12", "2011-01", "2011-02", "2011-03", "2011-04", "2011-05", "2011-06", "2011-07", "2011-08", "2011-09", "2011-10", "2011-11", "2011-12"],
+        y: [572713.89, 569445.04, 447137.35, 595500.76, 469200.36, 678594.56, 661213.69, 600091.01, 645343.9, 952838.38, 1039318.79, 1161817.38, 518192.79],
+        name: 'Gross GMV',
+        type: 'bar',
+        marker: { color: '#14B8A6' }
+      },
+      {
+        x: ["2010-12", "2011-01", "2011-02", "2011-03", "2011-04", "2011-05", "2011-06", "2011-07", "2011-08", "2011-09", "2011-10", "2011-11", "2011-12"],
+        y: [554604.02, 475074.38, 436546.15, 579964.61, 426047.85, 648251.08, 608013.16, 574238.48, 616368.0, 931440.37, 974603.59, 1132407.74, 342506.38],
+        name: 'Net GMV',
+        mode: 'lines+markers',
+        line: { color: '#D4A373', width: 2.5 }
+      }
+    ], L, { responsive: true });
+
+    Plotly.newPlot('c2', [
+      {
+        x: ["Champions", "Loyal Customers", "At-Risk High Value", "Hibernating / Lost", "Potential Loyalists", "Recent / Promising"],
+        y: [65.78, 16.55, 10.09, 5.06, 1.46, 1.06],
+        name: 'GMV %',
+        type: 'bar',
+        marker: { color: '#14B8A6' }
+      },
+      {
+        x: ["Champions", "Loyal Customers", "At-Risk High Value", "Hibernating / Lost", "Potential Loyalists", "Recent / Promising"],
+        y: [23.08, 21.83, 15.08, 24.94, 7.93, 7.15],
+        name: 'Customers %',
+        type: 'bar',
+        marker: { color: '#D4A373' }
+      }
+    ], { ...L, barmode: 'group' }, { responsive: true });
+
+    Plotly.newPlot('c3', [
+      {
+        x: ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10"],
+        y: [97.65, 77.38, 76.19, 61.9, 52.38, 54.76, 45.24, 42.86, 36.9, 26.19],
+        name: 'Repeat %',
+        type: 'bar',
+        marker: { color: '#14B8A6' }
+      },
+      {
+        x: ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10"],
+        y: [44.2, 51.7, 56.2, 59.8, 82.4, 85.3, 94.9, 97.2, 98.8, 100.0],
+        name: 'Cum Spend %',
+        yaxis: 'y2',
+        mode: 'lines+markers',
+        line: { color: '#D4A373', width: 2.5 }
+      }
+    ], {
+      ...L,
+      yaxis2: { overlaying: 'y', side: 'right', gridcolor: 'rgba(0,0,0,0)' }
+    }, { responsive: true });
+
+    Plotly.newPlot('c4', [
+      {
+        y: ["aov", "total_spend", "interpurchase_days", "hist_returns_cnt", "total_units", "frequency", "recency_days", "active_months"],
+        x: [0.1326, 0.1412, 0.1609, 0.1858, 0.2039, 0.2898, 0.298, 0.4224],
+        type: 'bar',
+        orientation: 'h',
+        marker: { color: '#14B8A6' }
+      }
+    ], { ...L, margin: { l: 125, r: 20, t: 15, b: 35 } }, { responsive: true });
+
+    const decData = [{"decile": "D1", "customers": 85, "repeat_rate": 0.9764705882352941, "avg_future_spend": 4712.62, "total_future_spend": 400572.75, "lift": 1.71, "repeat_rate_pct": 97.65, "cum_spend_capture_pct": 44.2}, {"decile": "D2", "customers": 84, "repeat_rate": 0.7738095238095238, "avg_future_spend": 807.15, "total_future_spend": 67800.38, "lift": 1.35, "repeat_rate_pct": 77.38, "cum_spend_capture_pct": 51.7}, {"decile": "D3", "customers": 84, "repeat_rate": 0.7619047619047619, "avg_future_spend": 482.28, "total_future_spend": 40511.31, "lift": 1.33, "repeat_rate_pct": 76.19, "cum_spend_capture_pct": 56.2}, {"decile": "D4", "customers": 84, "repeat_rate": 0.6190476190476191, "avg_future_spend": 385.78, "total_future_spend": 32405.58, "lift": 1.08, "repeat_rate_pct": 61.9, "cum_spend_capture_pct": 59.8}, {"decile": "D5", "customers": 84, "repeat_rate": 0.5238095238095238, "avg_future_spend": 2438.92, "total_future_spend": 204868.89, "lift": 0.92, "repeat_rate_pct": 52.38, "cum_spend_capture_pct": 82.4}, {"decile": "D6", "customers": 84, "repeat_rate": 0.5476190476190477, "avg_future_spend": 310.63, "total_future_spend": 26093.08, "lift": 0.96, "repeat_rate_pct": 54.76, "cum_spend_capture_pct": 85.3}, {"decile": "D7", "customers": 84, "repeat_rate": 0.4523809523809524, "avg_future_spend": 1036.28, "total_future_spend": 87047.36, "lift": 0.79, "repeat_rate_pct": 45.24, "cum_spend_capture_pct": 94.9}, {"decile": "D8", "customers": 84, "repeat_rate": 0.42857142857142855, "avg_future_spend": 248.91, "total_future_spend": 20908.23, "lift": 0.75, "repeat_rate_pct": 42.86, "cum_spend_capture_pct": 97.2}, {"decile": "D9", "customers": 84, "repeat_rate": 0.36904761904761907, "avg_future_spend": 170.64, "total_future_spend": 14333.58, "lift": 0.65, "repeat_rate_pct": 36.9, "cum_spend_capture_pct": 98.8}, {"decile": "D10", "customers": 84, "repeat_rate": 0.2619047619047619, "avg_future_spend": 134.72, "total_future_spend": 11316.2, "lift": 0.46, "repeat_rate_pct": 26.19, "cum_spend_capture_pct": 100.0}];
+    const COHORT_SCALE = 3362 / 841;
+
+    function calcROI() {
+      const k = parseInt(document.getElementById('in-dec').value, 10);
+      const cost = parseInt(document.getElementById('in-cost').value, 10);
+      const lift = parseInt(document.getElementById('in-lift').value, 10) / 100;
+
+      document.getElementById('v-dec').textContent = (k * 10) + '%';
+      document.getElementById('v-cost').textContent = '£' + cost;
+      document.getElementById('v-lift').textContent = (lift * 100).toFixed(0) + '%';
+
+      let custTest = 0;
+      let spendTest = 0;
+      for (let i = 0; i < k; i++) {
+        custTest += decData[i].customers;
+        spendTest += decData[i].total_future_spend;
+      }
+
+      const cust = Math.round(custTest * COHORT_SCALE);
+      const spend = spendTest * COHORT_SCALE;
+      const incRev = spend * lift;
+      const incMargin = incRev * 0.35;
+      const campCost = cust * cost;
+      const net = incMargin - campCost;
+
+      document.getElementById('roi-net').textContent =
+        (net >= 0 ? '+£' : '-£') + Math.abs(Math.round(net)).toLocaleString();
+      document.getElementById('roi-det').textContent =
+        `Targeting ${cust.toLocaleString()} buyers | Campaign Cost £${campCost.toLocaleString()} | ROI ${(net / Math.max(campCost, 1) * 100).toFixed(0)}%`;
+    }
+
+    calcROI();
+  </script>
+</body>
+</html>
