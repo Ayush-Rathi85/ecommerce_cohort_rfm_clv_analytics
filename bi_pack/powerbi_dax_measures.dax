@@ -1,0 +1,16 @@
+-- Power BI DAX Measures — UCI Online Retail Cohort, RFM & CLV Analytics
+Gross GMV (£) = SUM(fact_transactions[LineRevenue])
+Return Leakage (£) = SUMX(fact_returns, ABS(fact_returns[LineRevenue]))
+Net GMV (£) = [Gross GMV (£)] - [Return Leakage (£)]
+Total Orders = DISTINCTCOUNT(fact_transactions[InvoiceNo])
+Active Customers = DISTINCTCOUNT(fact_transactions[CustomerID])
+Average Order Value (£) = DIVIDE([Gross GMV (£)], [Total Orders], 0)
+Revenue per Customer (£) = DIVIDE([Gross GMV (£)], [Active Customers], 0)
+Repeat Customer Rate (%) = DIVIDE(CALCULATE(DISTINCTCOUNT(dim_customers[CustomerID]), dim_customers[total_orders] >= 2), DISTINCTCOUNT(dim_customers[CustomerID]), 0)
+MoM GMV Growth (%) = VAR Prev = CALCULATE([Gross GMV (£)], DATEADD(dim_dates[Date], -1, MONTH)) RETURN DIVIDE([Gross GMV (£)] - Prev, Prev, 0)
+Return Rate (% of GMV) = DIVIDE([Return Leakage (£)], [Gross GMV (£)], 0)
+UK Revenue Share (%) = DIVIDE(CALCULATE([Gross GMV (£)], fact_transactions[Country] = "United Kingdom"), [Gross GMV (£)], 0)
+International GMV (£) = CALCULATE([Gross GMV (£)], fact_transactions[Country] <> "United Kingdom")
+Predicted 90D CLV (£) = SUM(fact_clv_predictions[pred_90d_clv])
+High-Propensity Repeat Customers = CALCULATE(COUNTROWS(fact_clv_predictions), fact_clv_predictions[pred_repeat_prob] >= 0.65)
+Champions GMV Share (%) = DIVIDE(CALCULATE([Gross GMV (£)], dim_customers[rfm_segment] = "Champions"), [Gross GMV (£)], 0)

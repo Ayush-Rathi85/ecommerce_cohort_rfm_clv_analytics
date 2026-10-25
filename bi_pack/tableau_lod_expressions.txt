@@ -1,0 +1,36 @@
+// Tableau FIXED LOD Expressions — UCI Online Retail Cohort, RFM & CLV Analytics
+// 1. Customer Acquisition Cohort Month
+{ FIXED [CustomerID] : MIN(DATETRUNC('month', [InvoiceDate])) }
+
+// 2. Months Since Acquisition (Cohort Index)
+DATEDIFF('month', [Customer Cohort Month], DATETRUNC('month', [InvoiceDate]))
+
+// 3. Cohort Size (M0 Denominator)
+{ FIXED [Customer Cohort Month] : COUNTD([CustomerID]) }
+
+// 4. Cohort Retention Rate (%)
+COUNTD([CustomerID]) / MAX([Cohort Size])
+
+// 5. Customer Lifetime Spend (Monetary)
+{ FIXED [CustomerID] : SUM([LineRevenue]) }
+
+// 6. Customer Order Frequency
+{ FIXED [CustomerID] : COUNTD([InvoiceNo]) }
+
+// 7. Customer Recency (Days Since Last Order)
+DATEDIFF('day', { FIXED [CustomerID] : MAX([InvoiceDate]) }, { MAX([InvoiceDate]) })
+
+// 8. Repeat Buyer Flag
+IF { FIXED [CustomerID] : COUNTD([InvoiceNo]) } >= 2 THEN "Repeat" ELSE "One-Time" END
+
+// 9. Country Share of Gross GMV
+SUM([LineRevenue]) / MAX({ FIXED : SUM([LineRevenue]) })
+
+// 10. Order Basket Value (Invoice-Level AOV)
+{ FIXED [InvoiceNo] : SUM([LineRevenue]) }
+
+// 11. SKU Cumulative Pareto Share
+RUNNING_SUM(SUM([LineRevenue])) / TOTAL(SUM([LineRevenue]))
+
+// 12. Predicted 90-Day High-Value Retention Target Flag
+IF [pred_repeat_prob] >= 0.50 AND [pred_90d_clv] >= 500 THEN "VIP Retain" ELSE "Standard" END
